@@ -1,8 +1,29 @@
 # AI Radio Landing Page
 
-Landingpage für `ai-radio.cc` mit Live-Player, aktueller Sendung, Programmkarussell, Programmplan, Community-Bereich und Podcast-/Textbook-Links.
+[Mike’s AI Radio](https://ai-radio.cc/) verbindet den Livestream mit einer Reise durch 17 Klangwelten, dem Wochenprogramm, ganzen Sendungen, Textbooks und der Community.
 
-Die Seite ist eine Vite-App mit Vanilla JavaScript, CSS, Three.js für die drehende Hero-Sphäre und Lucide-Icons.
+![Der Tiger im Radiostudio](public/assets/worlds/studio.webp)
+
+[Illustrationen und Hörproben](public/assets/worlds/) · [Pflege, Veröffentlichung und Wiederherstellung](docs/klangwelten-2026-12-17.md)
+
+Die Seite ist eine Vite-App mit Vanilla JavaScript, CSS, Canvas und Lucide. Die Schriften Anton und Manrope werden lokal ausgeliefert.
+
+## Klangwelten · 17.12.2026
+
+Der Einstieg führt vom Tiger im Studio durch 17 illustrierte Sendungen. Einfaches Scrollen bleibt lautlos. „Klangreise starten“ spielt beim Wechsel Hörproben ab. Die Tonautomatik lässt sich in jeder Szene abschalten. „Live hören“ und der feste Player unten wechseln jederzeit zurück zum Livestream. Ein Klick auf den Titel öffnet die aktuelle und die folgende Sendung in der Ortszeit des Besuchers.
+
+Die obere Leiste verlinkt Textbook, „Ganze Sendung“, Orbit, Umbra, Wetter und die YouTube-Playlist. Das Menü enthält Kapitelwahl, Programm, Community, App-Karussell und Farbmodus. Sprache, Sendungstexte und Hörerumfrage unterstützen die elf vorhandenen Sprachen. Alle 17 Tafeln verlinken die vollständige Folge aus `src/episodes.json`. 15 bieten außerdem ein Textbook.
+
+Für die 16 Sendungen im Wochenplan berechnet `src/airtimes.js` den nächsten Sendetermin. Die Tafeln zeigen Datum und Uhrzeit in der Zeitzone des Geräts. Die laufende Sendung ist mit „Jetzt live“ markiert. „Licht, Leid und Erlösung“ hat derzeit keinen Sendeplatz und trägt den Hinweis „Nur im Archiv“. Die Wochenübersicht verwendet weiterhin die Berliner Senderzeit.
+
+- `src/worlds.js` ordnet Sendungs-IDs den Motiven, Genres und Hörproben zu.
+- `src/journey.js` und `src/journey.css` steuern Szenenwechsel, reduzierte Bewegung und Ton. Die Seite benutzt natives Scrollen.
+- `public/assets/worlds/` enthält die 18 WebP-Bilder und 17 MP3-Ausschnitte. Sie sind im Projekt enthalten und brauchen für einen normalen Build keine lokalen Podcastfolgen.
+- `python3 scripts/build-previews.py` erstellt die zwölfsekündigen Ausschnitte und die Pegel für `src/sample-wave.js` aus dem lokalen Archiv neu. Dazu werden die ursprünglichen Podcastfolgen, NumPy und FFmpeg benötigt. Der Befehl überschreibt die vorhandenen Hörproben und `src/levels.json`.
+- `npm run dev` und `npm run preview` beziehen Live-Titel und Playlist über einen Vite-Proxy vom öffentlichen Sender. Der lokale Kommentarbereich bleibt eine Vorschau.
+- `npx playwright install chromium`, anschließend `node --test tests/*.test.js` und `python3 tests/test_youtube_playlist.py` prüfen die wichtigsten Funktionen.
+- Zum veröffentlichten Stand gehören neben den neuen gebauten CSS-, JS- und Schriftdateien auch `assets/worlds/` und die aktualisierte `assets/listener-survey-v4.js` zum Frontend. Die aktuelle Programmdatei und die Community-Daten auf dem Pi bleiben erhalten. Den HTML-Einstieg zuletzt umstellen.
+
 
 ## Aktueller Funktionsstand
 
@@ -16,7 +37,7 @@ Die Seite ist eine Vite-App mit Vanilla JavaScript, CSS, Three.js für die drehe
 ## Entwicklung
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -37,7 +58,7 @@ index.html                 Vite-Einstieg
 src/main.js                App-Logik, Player, Programm, Karussell, Community
 src/styles.css             Layout, Theme, responsive Darstellung
 public/data/program.json   Programmdaten und Tagespläne
-public/assets/covers/      Hero- und Coverbilder der Sendungen
+public/assets/worlds/      Illustrationen und Musikvorschauen
 public/assets/img/         App-/Logo-Bilder
 public/podcast/ai-radio/   Podcast-Seite, Feed, Episoden und Textbook-App
 ```
@@ -47,8 +68,8 @@ public/podcast/ai-radio/   Podcast-Seite, Feed, Episoden und Textbook-App
 Das Programm liegt in `public/data/program.json`.
 
 - `shows` enthält die Sendungen mit Titel, Kurzname, Untertitel, Cover und Beschreibung.
-- `templates.default` enthält den Standard-Tagesplan nach Stunden.
-- `days` ordnet Wochentage einem Plan zu.
+- `defaultSlots` enthält den Standard-Tagesplan nach Stunden.
+- `weekdays` ordnet Wochentage einem Plan zu.
 
 Nach Änderungen:
 
@@ -60,22 +81,16 @@ npm run build
 
 Die Live-Version liegt auf dem Pi4 unter `/home/pi4/web` und wird lokal durch den Server auf Port `8080` ausgeliefert. Der öffentliche Zugriff erfolgt über `https://ai-radio.cc/`.
 
-Wichtig: Nicht den kompletten Webroot mit `rsync --delete dist/ pi4:/home/pi4/web/` überschreiben. In `/home/pi4/web` liegen auch `server.py` und persistente Dateien wie `data/comments.json` und `data/subscribers.json`.
+Der Webroot enthält auch den laufenden Server, die Programme, weitere Anwendungen und die Community-Daten. Ein vollständiger Abgleich mit Löschoption würde diese Dateien gefährden.
 
-Frontend-Deployment (Programmdaten nur bei gezielt beauftragten Änderungen übertragen):
-
-```bash
-npm run build
-rsync -av dist/assets/ pi4:/home/pi4/web/assets/
-scp dist/index.html pi4:/home/pi4/web/index.html.new
-ssh pi4 'mv /home/pi4/web/index.html.new /home/pi4/web/index.html'
-```
-
-Verifikation:
+1. Vor dem Wechsel die bisherige Startseite und die von ihr genutzten Bundles und Umfragedateien außerhalb des Webroots sichern.
+2. Mit `npm ci` und `npm run build` ein neues Frontend erstellen. Nur die neuen Bundles, Schriften, Klangwelten, geänderten Umfragedateien und die Startseite in ein separates Verzeichnis auf dem Pi4 übertragen.
+3. Prüfsummen abgleichen, zuerst die statischen Dateien installieren und per HTTP prüfen. Die vorbereitete Startseite anschließend auf demselben Dateisystem nach `/home/pi4/web/index.html` umbenennen.
+4. Die öffentliche Seite aufrufen und den Wechsel zwischen Hörprobe und Stream prüfen. Die [Release-Dokumentation](docs/klangwelten-2026-12-17.md) beschreibt den Lieferumfang und die Wiederherstellung.
 
 ```bash
-ssh pi4 'curl -fsS http://127.0.0.1:8080/ | sed -n "1,24p"'
-curl -fsS https://ai-radio.cc/ | sed -n '1,24p'
+ssh pi4 'curl -fsS http://127.0.0.1:8080/ | head -24'
+curl -fsS https://ai-radio.cc/ | head -24
 curl -fsS https://ai-radio.cc/api/health
 ```
 
@@ -86,7 +101,7 @@ curl -fsS https://ai-radio.cc/api/health
 - Sichtbare deutsche Texte sind UTF-8 und sollen mit echten Umlauten gepflegt werden.
 - Textbook-Cover werden als kleine `*-512.webp`-Dateien ausgeliefert, damit Safari und Chrome nicht an großen Originalbildern hängen bleiben.
 
-## Landingpage · 31.10.2026
+## Früherer Stand der Landingpage · 31.10.2026
 
 Programmkarussell direkt unter der Navigation; anschließend YouTube-Playlist und Radio.
 Die Playlist lässt sich direkt auf der Landingpage abspielen; ein externer Link bleibt als Alternative. Ein kompakter Player bleibt erreichbar, wenn der
@@ -150,5 +165,6 @@ Regressionstests: `node --test tests/youtube-player.test.js`.
 
 ## Dokumentation und Prüfungen
 
+- [Klangwelten, Medienpflege und Wiederherstellung vom 17.12.2026](docs/klangwelten-2026-12-17.md)
 - [Release, Backend-Deployment und Wiederherstellung](docs/landing-release-2026-10-31.md)
 - [Prüfung auf doppelte Playlist-Einträge](docs/playlist-check-2026-10-31.md)

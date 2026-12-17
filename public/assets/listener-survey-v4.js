@@ -17,6 +17,75 @@
     ['How would you like the balance between music and spoken content?', ['Much more music', 'A little more music', 'Just as it is', 'More spoken content', 'I cannot judge that yet']],
     ['What could we improve about our shows?', null]
   ];
+  // Keep the option order stable. The server stores selected indices, not labels.
+  const translations = {
+    fr: [
+      ["Connaissez-vous la musique créée par IA ?", ["Je la découvre aujourd’hui", "J’en écoute de temps en temps", "J’en écoute régulièrement", "J’en crée moi-même"]],
+      ["Quel genre aimeriez-vous entendre plus souvent ?", ["Musique douce / ambient", "Un mélange varié", "Autre"]],
+      ["Qu’est-ce qui vous intéresse le plus dans nos émissions ?", ["La musique", "La présentation et les récits", "En savoir plus sur la musique IA", "Les actualités", "Le mélange de tous ces éléments"]],
+      ["Quel équilibre préférez-vous entre musique et parole ?", ["Beaucoup plus de musique", "Un peu plus de musique", "Comme actuellement", "Plus de parole", "Je ne sais pas encore"]],
+      ["Comment améliorer nos émissions ?", null]
+    ],
+    es: [
+      ["¿Qué experiencia tienes con la música creada con IA?", ["La escucho por primera vez", "La escucho de vez en cuando", "La escucho a menudo", "Creo música con IA"]],
+      ["¿Qué género te gustaría escuchar más a menudo?", ["Música tranquila / ambient", "Una mezcla variada", "Otro"]],
+      ["¿Qué te interesa más de nuestros programas?", ["La música", "La presentación y las historias", "Aprender sobre música con IA", "Noticias y actualidad", "La mezcla de todo"]],
+      ["¿Qué equilibrio prefieres entre música y voz?", ["Mucha más música", "Algo más de música", "Como hasta ahora", "Más contenido hablado", "Aún no lo sé"]],
+      ["¿Qué podemos mejorar en nuestros programas?", null]
+    ],
+    it: [
+      ["Quanto conosci la musica creata con l’IA?", ["La ascolto per la prima volta", "La ascolto ogni tanto", "La ascolto regolarmente", "Creo musica con l’IA"]],
+      ["Quale genere vorresti ascoltare più spesso?", ["Musica tranquilla / ambient", "Un mix vario", "Altro"]],
+      ["Cosa ti interessa di più dei nostri programmi?", ["La musica", "La conduzione e le storie", "Conoscere la musica IA", "Notizie e attualità", "L’insieme di tutto"]],
+      ["Quale equilibrio preferisci tra musica e parlato?", ["Molta più musica", "Un po’ più di musica", "Come adesso", "Più parlato", "Non saprei ancora"]],
+      ["Cosa possiamo migliorare nei nostri programmi?", null]
+    ],
+    nl: [
+      ["Hoe vertrouwd ben je met AI-muziek?", ["Ik hoor het vandaag voor het eerst", "Ik luister af en toe", "Ik luister regelmatig", "Ik maak zelf AI-muziek"]],
+      ["Welk genre wil je vaker horen?", ["Rustige muziek / ambient", "Een gevarieerde mix", "Iets anders"]],
+      ["Wat interesseert je het meest in onze programma’s?", ["De muziek", "De presentatie en verhalen", "Meer leren over AI-muziek", "Nieuws en actualiteit", "De mix van alles"]],
+      ["Welke verhouding tussen muziek en gesproken bijdragen wil je?", ["Veel meer muziek", "Iets meer muziek", "Zoals het nu is", "Meer gesproken bijdragen", "Dat weet ik nog niet"]],
+      ["Wat kunnen we verbeteren aan onze programma’s?", null]
+    ],
+    pl: [
+      ["Jak dobrze znasz muzykę tworzoną przez AI?", ["Słyszę ją po raz pierwszy", "Słucham jej czasami", "Słucham jej regularnie", "Tworzę muzykę z AI"]],
+      ["Który gatunek chcesz słyszeć częściej?", ["Spokojna muzyka / ambient", "Różne gatunki", "Coś innego"]],
+      ["Co najbardziej interesuje Cię w naszych audycjach?", ["Muzyka", "Prowadzenie i opowieści", "Wiedza o muzyce AI", "Wiadomości i aktualności", "Połączenie wszystkiego"]],
+      ["Jakie proporcje muzyki i słowa preferujesz?", ["Znacznie więcej muzyki", "Trochę więcej muzyki", "Tak jak teraz", "Więcej słowa", "Jeszcze nie wiem"]],
+      ["Co możemy poprawić w naszych audycjach?", null]
+    ],
+    pt: [
+      ["Conheces a música feita com IA?", ["É a primeira vez que ouço", "Ouço de vez em quando", "Ouço regularmente", "Faço música com IA"]],
+      ["Que género gostarias de ouvir mais vezes?", ["Música calma / ambient", "Uma mistura variada", "Outro"]],
+      ["O que te interessa mais nos nossos programas?", ["A música", "A apresentação e as histórias", "Aprender sobre música com IA", "Notícias e atualidade", "A combinação de tudo"]],
+      ["Que equilíbrio preferes entre música e conteúdos falados?", ["Muito mais música", "Um pouco mais de música", "Como agora", "Mais conteúdos falados", "Ainda não sei"]],
+      ["O que podemos melhorar nos nossos programas?", null]
+    ],
+    sv: [
+      ["Hur bekant är du med AI-musik?", ["Jag hör den för första gången", "Jag lyssnar ibland", "Jag lyssnar regelbundet", "Jag gör egen AI-musik"]],
+      ["Vilken genre vill du höra oftare?", ["Lugn musik / ambient", "En varierad blandning", "Något annat"]],
+      ["Vad intresserar dig mest i våra program?", ["Musiken", "Programledarna och berättelserna", "Kunskap om AI-musik", "Nyheter och aktuella händelser", "Blandningen av allt"]],
+      ["Vilken balans föredrar du mellan musik och prat?", ["Mycket mer musik", "Lite mer musik", "Som det är nu", "Mer prat", "Vet inte än"]],
+      ["Vad kan vi förbättra i våra program?", null]
+    ],
+    da: [
+      ["Hvor godt kender du AI-musik?", ["Det er første gang, jeg hører det", "Jeg lytter af og til", "Jeg lytter regelmæssigt", "Jeg laver selv AI-musik"]],
+      ["Hvilken genre vil du høre oftere?", ["Rolig musik / ambient", "En varieret blanding", "Noget andet"]],
+      ["Hvad interesserer dig mest i vores programmer?", ["Musikken", "Værterne og historierne", "Viden om AI-musik", "Nyheder og aktualitet", "Blandingen af det hele"]],
+      ["Hvilken balance foretrækker du mellem musik og tale?", ["Meget mere musik", "Lidt mere musik", "Som nu", "Mere tale", "Det ved jeg ikke endnu"]],
+      ["Hvad kan vi forbedre i vores programmer?", null]
+    ],
+    hr: [
+      ["Koliko poznajete glazbu stvorenu umjetnom inteligencijom?", ["Danas je čujem prvi put", "Povremeno je slušam", "Redovito je slušam", "Stvaram vlastitu AI glazbu"]],
+      ["Koji biste žanr željeli češće slušati?", ["Mirna glazba / ambient", "Raznovrsna mješavina", "Nešto drugo"]],
+      ["Što vas najviše zanima u našim emisijama?", ["Glazba", "Voditelji i priče", "Znanje o AI glazbi", "Vijesti i aktualnosti", "Kombinacija svega"]],
+      ["Kakav omjer glazbe i govora želite?", ["Puno više glazbe", "Malo više glazbe", "Kao i sada", "Više govora", "Još ne znam"]],
+      ["Što možemo poboljšati u našim emisijama?", null]
+    ]
+  };
+  for (const questions of Object.values(translations)) {
+    questions[1][1].unshift("Pop", "Rock / Metal", "Electronic / Dance", "Hip-Hop / Rap");
+  }
   const english = {
     inviteTitle: 'Would you help us improve the station?', inviteCopy: 'Five short questions about AI music and our shows. Your programme keeps playing. You can stop at any time.',
     privacyCopy: 'We only save your answers when you submit them, without your name or email address. Please do not enter personal data in the free-text field.', privacy: 'Privacy information',
@@ -43,9 +112,9 @@
   let invited = false, step = -1, answers = [], requestId, dialog, previousFocus, pending = false;
   const read = (storage, k) => { try { return window[storage].getItem(k); } catch { return null; } };
   const write = (storage, k, value = '1') => { try { window[storage].setItem(k, value); } catch {} };
-  const locale = () => read('localStorage', 'ai-radio-locale') || 'de';
+  const locale = () => read('localStorage', 'ai-radio-locale') || document.documentElement.lang || 'de';
   const copy = () => locale() === 'de' ? german : (localizedCopy[locale()] || english);
-  const surveyQuestions = () => locale() === 'de' ? germanQuestions : englishQuestions;
+  const surveyQuestions = () => locale() === 'de' ? germanQuestions : (translations[locale()] || englishQuestions);
   const el = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
   function close() { dialog.close(); dialog.remove(); answers = []; previousFocus?.focus(); }
   function button(text, action) { const b = el('button', text); b.type = 'button'; b.addEventListener('click', action); return b; }
@@ -114,8 +183,9 @@
   function init() {
     const launch = button(copy().launch, () => invite(true));
     launch.className = 'listener-survey-launch';
-    document.body.append(launch);
+    (document.querySelector(".community-copy") || document.body).append(launch);
     const refreshLaunchLabel = () => { launch.textContent = copy().launch; };
+    window.addEventListener('ai-radio:language', refreshLaunchLabel);
     window.addEventListener('storage', event => { if (event.key === 'ai-radio-locale') refreshLaunchLabel(); });
     document.addEventListener('click', () => window.setTimeout(refreshLaunchLabel, 0), true);
     if (window.aiRadioPlaybackStarted) invite();

@@ -1,5 +1,12 @@
-import * as THREE from "three";
+import { HOUR, localTimes, stationTime } from "./airtimes.js";
+import { createJourney, renderJourney } from "./journey.js";
+import { tourLabels, worldsFor } from "./worlds.js";
+import "@fontsource/anton/latin.css";
+import "@fontsource/anton/latin-ext.css";
+import "@fontsource-variable/manrope";
 import {
+  ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, CloudSun, Eclipse,
+  Globe, Menu, Orbit, Podcast, Volume2, VolumeX, Youtube,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -17,6 +24,7 @@ import {
   createIcons
 } from "lucide";
 import "./styles.css";
+import "./journey.css";
 import { LANDING_COPY } from "./landing-copy.js";
 let youtubeVideos = [];
 let youtubeOpen = false;
@@ -26,6 +34,8 @@ let youtubeSession = 0;
 import { VideoQueue } from "./youtube-player.js";
 
 const iconSet = {
+  ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, CloudSun, Eclipse,
+  Globe, Menu, Orbit, Podcast, Volume2, VolumeX, Youtube,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -46,21 +56,14 @@ const I18N = {
   de: {
     "nav.program": "Programm",
     "nav.community": "Community",
-    "nav.podcast": "Podcast",
     "theme.light": "Hell",
     "theme.dark": "Dunkel",
     "language.aria": "Sprache auswählen",
-    "hero.kicker": "Live aus Mike's AI Radio",
-    "hero.lead": "Ein direkter Einstieg in neue AI-Musik: aktuelle Sendung, nächste Shows und Community auf einer Seite.",
     "hero.playerAria": "Webradio Player",
     "hero.now": "Jetzt live",
     "hero.next": "Nächste Sendung",
     "hero.nextAria": "Nächste Sendung",
-    "hero.mediaAria": "Podcast und Textbooks",
-    "hero.podcastText": "Sendungen nachhören",
-    "hero.textbooksText": "Begleittexte lesen",
-    "hero.sphereAria": "Aktuelles Sendungsbild als drehende Sphäre",
-    "program.kicker": "Programm Vorschau",
+    "program.kicker": "Programmvorschau",
     "program.title": "Die nächsten Stunden im Blick",
     "program.showCarousel": "Karussell zeigen",
     "program.showTable": "Programmplan",
@@ -129,20 +132,13 @@ const I18N = {
   en: {
     "nav.program": "Schedule",
     "nav.community": "Community",
-    "nav.podcast": "Podcast",
     "theme.light": "Light",
     "theme.dark": "Dark",
     "language.aria": "Select language",
-    "hero.kicker": "Live from Mike's AI Radio",
-    "hero.lead": "A direct entry into new AI music: the current show, upcoming slots, and community on one page.",
     "hero.playerAria": "Web radio player",
     "hero.now": "Live now",
     "hero.next": "Next show",
     "hero.nextAria": "Next show",
-    "hero.mediaAria": "Podcast and textbooks",
-    "hero.podcastText": "Listen to past shows",
-    "hero.textbooksText": "Read companion texts",
-    "hero.sphereAria": "Current show artwork as a rotating sphere",
     "program.kicker": "Schedule Preview",
     "program.title": "The next hours at a glance",
     "program.showCarousel": "Show carousel",
@@ -212,20 +208,13 @@ const I18N = {
   fr: {
     "nav.program": "Programme",
     "nav.community": "Communauté",
-    "nav.podcast": "Podcast",
     "theme.light": "Clair",
     "theme.dark": "Sombre",
     "language.aria": "Choisir la langue",
-    "hero.kicker": "En direct de Mike's AI Radio",
-    "hero.lead": "Une entrée directe dans la nouvelle musique IA : émission en cours, prochains rendez-vous et communauté sur une seule page.",
     "hero.playerAria": "Lecteur webradio",
     "hero.now": "En direct",
     "hero.next": "Prochaine émission",
     "hero.nextAria": "Prochaine émission",
-    "hero.mediaAria": "Podcast et textbooks",
-    "hero.podcastText": "Réécouter les émissions",
-    "hero.textbooksText": "Lire les textes d'accompagnement",
-    "hero.sphereAria": "Visuel de l'émission en sphère rotative",
     "program.kicker": "Aperçu du programme",
     "program.title": "Les prochaines heures en un coup d'oeil",
     "program.showCarousel": "Afficher le carrousel",
@@ -297,20 +286,17 @@ const I18N = {
 Object.assign(I18N, {
   es: {
     ...I18N.en,
+    "player.pause": "Pausa",
+    "form.name": "Nombre",
+    "nav.community": "Comunidad",
     "nav.program": "Programa",
     "theme.light": "Claro",
     "theme.dark": "Oscuro",
     "language.aria": "Seleccionar idioma",
-    "hero.kicker": "En directo desde Mike's AI Radio",
-    "hero.lead": "Una entrada directa a nueva música con IA: emisión actual, próximos programas y comunidad en una sola página.",
     "hero.playerAria": "Reproductor de radio web",
     "hero.now": "En directo",
     "hero.next": "Próximo programa",
     "hero.nextAria": "Próximo programa",
-    "hero.mediaAria": "Podcast y textos",
-    "hero.podcastText": "Escuchar programas anteriores",
-    "hero.textbooksText": "Leer textos complementarios",
-    "hero.sphereAria": "Imagen del programa actual como esfera giratoria",
     "program.kicker": "Vista previa del programa",
     "program.title": "Las próximas horas de un vistazo",
     "program.showCarousel": "Mostrar carrusel",
@@ -370,19 +356,18 @@ Object.assign(I18N, {
   },
   it: {
     ...I18N.en,
+    "player.pause": "Pausa",
+    "form.name": "Nome",
+    "nav.community": "Community",
+    "program.carouselAria": "Carosello dei programmi",
     "nav.program": "Programma",
     "theme.light": "Chiaro",
     "theme.dark": "Scuro",
     "language.aria": "Seleziona lingua",
-    "hero.kicker": "In diretta da Mike's AI Radio",
-    "hero.lead": "Un accesso diretto alla nuova musica AI: programma in onda, prossime trasmissioni e community in una pagina.",
     "hero.playerAria": "Player web radio",
     "hero.now": "Ora in diretta",
     "hero.next": "Prossima trasmissione",
     "hero.nextAria": "Prossima trasmissione",
-    "hero.mediaAria": "Podcast e testi",
-    "hero.podcastText": "Riascolta le trasmissioni",
-    "hero.textbooksText": "Leggi i testi di accompagnamento",
     "program.kicker": "Anteprima programma",
     "program.title": "Le prossime ore a colpo d'occhio",
     "program.showCarousel": "Mostra carosello",
@@ -440,17 +425,18 @@ Object.assign(I18N, {
   },
   nl: {
     ...I18N.en,
+    "player.pause": "Pauze",
+    "form.name": "Naam",
+    "nav.community": "Community",
+    "hero.playerAria": "Radiospeler",
+    "program.carouselAria": "Programmacarrousel",
     "nav.program": "Programma",
     "theme.light": "Licht",
     "theme.dark": "Donker",
     "language.aria": "Taal kiezen",
-    "hero.kicker": "Live vanuit Mike's AI Radio",
-    "hero.lead": "Een directe start met nieuwe AI-muziek: huidige uitzending, komende shows en community op één pagina.",
     "hero.now": "Nu live",
     "hero.next": "Volgende uitzending",
     "hero.nextAria": "Volgende uitzending",
-    "hero.podcastText": "Uitzendingen terugluisteren",
-    "hero.textbooksText": "Begeleidende teksten lezen",
     "program.kicker": "Programma vooruitblik",
     "program.title": "De komende uren in beeld",
     "program.showCarousel": "Carrousel tonen",
@@ -502,17 +488,18 @@ Object.assign(I18N, {
   },
   pl: {
     ...I18N.en,
+    "player.pause": "Pauza",
+    "form.name": "Imię",
+    "nav.community": "Społeczność",
+    "hero.playerAria": "Odtwarzacz radiowy",
+    "program.carouselAria": "Karuzela audycji",
     "nav.program": "Program",
     "theme.light": "Jasny",
     "theme.dark": "Ciemny",
     "language.aria": "Wybierz język",
-    "hero.kicker": "Na żywo z Mike's AI Radio",
-    "hero.lead": "Szybki start z nową muzyką AI: aktualna audycja, kolejne programy i społeczność na jednej stronie.",
     "hero.now": "Teraz na żywo",
     "hero.next": "Następna audycja",
     "hero.nextAria": "Następna audycja",
-    "hero.podcastText": "Posłuchaj poprzednich audycji",
-    "hero.textbooksText": "Czytaj teksty towarzyszące",
     "program.kicker": "Podgląd programu",
     "program.title": "Najbliższe godziny w skrócie",
     "program.showCarousel": "Pokaż karuzelę",
@@ -564,17 +551,18 @@ Object.assign(I18N, {
   },
   pt: {
     ...I18N.en,
+    "player.pause": "Pausa",
+    "form.name": "Nome",
+    "nav.community": "Comunidade",
+    "hero.playerAria": "Leitor de rádio",
+    "program.carouselAria": "Carrossel de programas",
     "nav.program": "Programa",
     "theme.light": "Claro",
     "theme.dark": "Escuro",
     "language.aria": "Selecionar idioma",
-    "hero.kicker": "Ao vivo da Mike's AI Radio",
-    "hero.lead": "Uma entrada direta na nova música AI: emissão atual, próximos programas e comunidade numa só página.",
     "hero.now": "Ao vivo agora",
     "hero.next": "Próximo programa",
     "hero.nextAria": "Próximo programa",
-    "hero.podcastText": "Ouvir programas anteriores",
-    "hero.textbooksText": "Ler textos de apoio",
     "program.kicker": "Prévia do programa",
     "program.title": "As próximas horas em resumo",
     "program.showCarousel": "Mostrar carrossel",
@@ -626,17 +614,18 @@ Object.assign(I18N, {
   },
   sv: {
     ...I18N.en,
+    "player.pause": "Paus",
+    "form.name": "Namn",
+    "nav.community": "Gemenskap",
+    "hero.playerAria": "Radiospelare",
+    "program.carouselAria": "Programkarusell",
     "nav.program": "Program",
     "theme.light": "Ljust",
     "theme.dark": "Mörkt",
     "language.aria": "Välj språk",
-    "hero.kicker": "Live från Mike's AI Radio",
-    "hero.lead": "En direkt ingång till ny AI-musik: aktuell sändning, kommande program och community på en sida.",
     "hero.now": "Live nu",
     "hero.next": "Nästa program",
     "hero.nextAria": "Nästa program",
-    "hero.podcastText": "Lyssna på tidigare program",
-    "hero.textbooksText": "Läs följtexter",
     "program.kicker": "Programöversikt",
     "program.title": "De kommande timmarna i blick",
     "program.showCarousel": "Visa karusell",
@@ -688,17 +677,18 @@ Object.assign(I18N, {
   },
   da: {
     ...I18N.en,
+    "player.pause": "Pause",
+    "form.name": "Navn",
+    "nav.community": "Fællesskab",
+    "hero.playerAria": "Radioafspiller",
+    "program.carouselAria": "Programkarrusel",
     "nav.program": "Program",
     "theme.light": "Lys",
     "theme.dark": "Mørk",
     "language.aria": "Vælg sprog",
-    "hero.kicker": "Live fra Mike's AI Radio",
-    "hero.lead": "En direkte indgang til ny AI-musik: aktuel udsendelse, næste shows og community på én side.",
     "hero.now": "Live nu",
     "hero.next": "Næste udsendelse",
     "hero.nextAria": "Næste udsendelse",
-    "hero.podcastText": "Lyt til tidligere udsendelser",
-    "hero.textbooksText": "Læs ledsagende tekster",
     "program.kicker": "Programoversigt",
     "program.title": "De næste timer i overblik",
     "program.showCarousel": "Vis karrusel",
@@ -752,20 +742,13 @@ Object.assign(I18N, {
     ...I18N.en,
     "nav.program": "Program",
     "nav.community": "Zajednica",
-    "nav.podcast": "Podcast",
     "theme.light": "Svijetlo",
     "theme.dark": "Tamno",
     "language.aria": "Odaberi jezik",
-    "hero.kicker": "Uživo iz Mike's AI Radio",
-    "hero.lead": "Izravan ulaz u novu AI glazbu: trenutna emisija, sljedeći termini i zajednica na jednoj stranici.",
     "hero.playerAria": "Web radio player",
     "hero.now": "Uživo sada",
     "hero.next": "Sljedeća emisija",
     "hero.nextAria": "Sljedeća emisija",
-    "hero.mediaAria": "Podcast i tekstovi",
-    "hero.podcastText": "Preslušaj prethodne emisije",
-    "hero.textbooksText": "Čitaj popratne tekstove",
-    "hero.sphereAria": "Slika aktualne emisije kao rotirajuća sfera",
     "program.kicker": "Pregled programa",
     "program.title": "Sljedeći sati na jednom mjestu",
     "program.showCarousel": "Prikaži vrtuljak",
@@ -1019,12 +1002,10 @@ const SHOW_DESCRIPTION_I18N = {
 
 for (const [locale, copy] of Object.entries(LANDING_COPY)) Object.assign(I18N[locale], copy);
 const YOUTUBE_PLAYLIST_URL = "https://www.youtube.com/watch?v=cPAO5vW0ztQ&list=PLX76Ja8Hu-0g";
-const videoQueue = new VideoQueue({ videos: youtubeVideos, onChange: updateYouTubeUi, beforePlay: stopRadioForVideo });
-let playerObserver;
+const videoQueue = new VideoQueue({ videos: youtubeVideos, onChange: updateYouTubeUi, beforePlay: stopRadioForOtherMedia });
+
 const app = document.querySelector("#app");
 
-const WORLD_CUP_HERO_IMAGE = "/assets/heroes/wm-2026.png";
-const WORLD_CUP_HERO_END_DATE = "2026-07-20";
 const state = {
   config: null,
   selectedDayId: null,
@@ -1055,12 +1036,11 @@ const state = {
   streamSessionId: "",
   nowPlaying: null,
   nowPlayingTimer: 0,
-  lastPlaybackStartAttemptAt: 0,
+  playFailed: false,
   lastStreamRestartAt: 0,
   audioHandlersBound: false,
   mediaSessionKey: "",
-  audio: new Audio(),
-  sphere: null
+  audio: new Audio()
 };
 
 const weekdayOrder = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -1073,6 +1053,7 @@ const CAROUSEL_VELOCITY_STEP_UNITS = 0.34;
 const CAROUSEL_FAST_VELOCITY_UNITS = 0.72;
 const CAROUSEL_MAX_THROW_STEPS = 3;
 const TEXTBOOK_SHOW_BY_PROGRAM_SHOW = {
+  baroque: "10-a-licht-leid-und-erl-sung",
   "pure_metal": "02-a-chronicles-of-fire-and-steel",
   "11_open_road_country": "03-a-ai-radio-country-roads-collection",
   "14_northern_skies": "05-a-indie-reflections",
@@ -1087,7 +1068,6 @@ const TEXTBOOK_SHOW_BY_PROGRAM_SHOW = {
   "r_b_velvet_after_midnight": "15-a-velvet-after-midnight",
   "saxophone_tunes": "16-a-saxophone-tunes",
   "chanson_lectrique": "17-a-chanson-lectrique",
-  "13_global_noon": "01-b-weltklang"
 };
 
 function getInitialLocale() {
@@ -1113,31 +1093,53 @@ function getDayShort(dayId) {
 
 function getShowDescription(slot) {
   if (!slot?.show) return "";
-  return SHOW_DESCRIPTION_I18N[state.locale]?.[slot.showId] || slot.show.description || "";
+  return (SHOW_DESCRIPTION_I18N[state.locale]?.[slot.showId] || slot.show.description || "").replaceAll("**", "");
 }
 
+let listenerTimes, clock;
+const journey = createJourney({
+  beforeAudio() {
+    if (youtubeOpen) closeYouTubePlayer();
+    stopRadioForOtherMedia();
+  },
+  volume: () => state.volume,
+  t
+});
 init();
 
 async function init() {
   const response = await fetch("/data/program.json", { cache: "no-store" });
   state.config = await response.json();
+  for (const world of worldsFor(state.config.shows, state.locale, getShowDescription)) {
+    const show = state.config.shows[world.id];
+    if (!show) continue;
+    show.cover = `/assets/worlds/${world.key}.webp`;
+    show.subtitle = world.genre;
+    show.shortTitle = world.title;
+  }
   state.commentsStatus = t("entries.notLoaded");
-  state.selectedDayId = weekdayOrder[new Date().getDay()];
+  state.selectedDayId = stationTime().day;
   state.selectedIndex = getCurrentSlotIndex();
   state.streamSessionId = createStreamSessionId();
   setupAudioEventHandlers();
   setupPlayerLock();
   applyTheme();
   render();
+  if (["#videos", "#programm", "#community"].includes(location.hash)) {
+    document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
+  }
   refreshNowPlaying();
   startTicks();
 }
 
 function render() {
+  listenerTimes = localTimes(state.locale);
+  clock = new Intl.DateTimeFormat(state.locale, { timeStyle: "medium", hourCycle: "h23" });
   document.documentElement.lang = state.locale;
+  window.dispatchEvent(new Event("ai-radio:language"));
   const { station } = state.config;
   const activeSlot = getActiveSlot();
-  const nextSlot = getNextSlot();
+  const ui = tourLabels(state.locale);
   const selectedDay = getSelectedDay();
   const selectedSlots = getSlotsForDay(selectedDay.id);
   const selectedSlot = selectedSlots[state.selectedIndex] ?? activeSlot;
@@ -1146,31 +1148,47 @@ function render() {
   const markup = `
     <header class="site-header">
       <a class="brand" href="#top" aria-label="${station.name}">
-        <img src="/assets/img/ai-radio-icon.webp" alt="" decoding="async" />
-        <span>${station.name}</span>
+        <svg viewBox="0 0 42 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 16v6M9 10v18M15 4v30M21 13v12M27 7v24M33 12v14M39 17v4"/>
+        </svg><span>AI-Radio<span>.cc</span></span>
       </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#programm">${t("nav.program")}</a>
-        <a href="#community">${t("nav.community")}</a>
-        <a href="${station.podcastUrl}">${t("nav.podcast")}</a>
-        <a href="#videos">YouTube</a>
-        <a href="/karussell/">Karussell</a>
+      <nav class="nav-links" aria-label="AI Radio">
+        <a id="textbookLink" href="${getTextbookUrl(activeSlot)}" target="_blank" rel="noopener"><i data-lucide="book-open"></i>Textbook</a>
+        <a href="${station.podcastUrl}" target="_blank" rel="noopener"><i data-lucide="podcast"></i><span>${ui.full}</span></a>
+        <a href="https://ai-radio.cc/orbit/" target="_blank" rel="noopener"><i data-lucide="orbit"></i>Orbit</a>
+        <a href="https://ai-radio.cc/umbra/" target="_blank" rel="noopener"><i data-lucide="eclipse"></i>Umbra</a>
+        <a href="https://ai-radio.cc/wetter/" target="_blank" rel="noopener"><i data-lucide="cloud-sun"></i>${ui.weather}</a>
+        <a href="#videos"><i data-lucide="youtube"></i>YouTube</a>
       </nav>
       <div class="header-actions">
-        ${renderLanguageSwitcher()}
-        <button class="theme-action" id="themeToggle" type="button" aria-pressed="${state.theme === "light"}">
-          <i data-lucide="${state.theme === "light" ? "moon" : "sun"}"></i>
-          <span>${state.theme === "light" ? t("theme.dark") : t("theme.light")}</span>
-        </button>
+        <details name="header">
+          <summary aria-label="${t("language.aria")}"><i data-lucide="globe"></i>${state.locale.toUpperCase()}<i data-lucide="chevron-down"></i></summary>
+          ${renderLanguageSwitcher()}
+        </details>
+        <details name="header">
+          <summary aria-label="${ui.menu}"><i data-lucide="menu"></i></summary>
+          <nav class="more" aria-label="${ui.menu}">
+            <a href="#programm"><i data-lucide="calendar-days"></i>${t("nav.program")}</a>
+            <a href="#videos"><i data-lucide="youtube"></i>YouTube</a>
+            <a href="#community"><i data-lucide="message-circle"></i>${t("nav.community")}</a>
+            <a href="https://ai-radio.cc/karussell/"><i data-lucide="images"></i>${state.locale === "de" ? "App-Karussell" : "Apps"}</a>
+            <button id="themeToggle" type="button"><i data-lucide="${state.theme === "light" ? "moon" : "sun"}"></i>${state.theme === "light" ? t("theme.dark") : t("theme.light")}</button>
+            <strong>${ui.worlds}</strong>
+            ${worldsFor(state.config.shows, state.locale, getShowDescription).map(({title},i) =>
+              `<button type="button" data-world="${i+1}">${String(i+1).padStart(2,"0")} · ${escapeHtml(title)}</button>`
+            ).join("")}
+          </nav>
+        </details>
       </div>
     </header>
 
     <main id="top">
+      ${renderJourney({ config:state.config, locale:state.locale, t, description:getShowDescription, escape:escapeHtml, textbook:getTextbookUrl })}
       <section class="program-band" id="programm" aria-label="${t("nav.program")}">
         <div class="section-heading">
           <div>
-            <p class="kicker"><i data-lucide="calendar-days"></i> ${t("program.kicker")}</p>
-            <h1>${t("program.title")}</h1>
+            <p class="kicker"><i data-lucide="calendar-days"></i> ${t("program.kicker")} · Berlin</p>
+            <h2>${t("program.title")}</h2>
           </div>
           <div class="program-actions">
           <button class="secondary-action" id="returnToLive" type="button"><i data-lucide="radio"></i><span>${t("landing.live")}</span></button>
@@ -1231,7 +1249,7 @@ function render() {
       <section class="video-band" id="videos" aria-labelledby="videoTitle">
         <div class="video-feature">
           <div class="video-art" aria-hidden="true">
-            <img src="/assets/heroes/metal-2bc3ef960e21.png" alt="" loading="lazy" decoding="async" width="320" height="320" />
+            <img src="/assets/worlds/metal.webp" alt="" loading="lazy" decoding="async" width="320" height="320" />
             <span class="video-play"><i data-lucide="play"></i></span>
           </div>
           <div class="video-copy">
@@ -1248,84 +1266,6 @@ function render() {
         <div class="video-footer">
           <a href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer"><span data-video-copy="landing.videoExternal">${t("landing.videoExternal")}</span> ↗</a>
           <a href="/datenschutz.html#youtube" target="_blank" rel="noopener" data-video-copy="legal.privacy">${t("legal.privacy")}</a>
-        </div>
-      </section>
-
-      <section class="hero-band" id="radio">
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <p class="kicker"><i data-lucide="radio"></i> ${t("hero.kicker")}</p>
-            <h2 class="station-title">Mike's AI Radio</h2>
-            <p class="lead">${t("hero.lead")}</p>
-
-            <div class="player-panel" aria-label="${t("hero.playerAria")}">
-              <img class="now-show-thumb" id="heroNowCover" src="${activeSlot.show.cover}" alt="" decoding="async" />
-              <div>
-                <span class="panel-label">${t("hero.now")}</span>
-                <strong id="heroNowTitle">${escapeHtml(activeSlot.show.shortTitle)}</strong>
-                <small id="heroNowMeta">${formatHourRange(activeSlot.hour)} · ${escapeHtml(activeSlot.show.subtitle)}</small>
-                <small class="now-track" id="heroNowTrack">${escapeHtml(getNowPlayingText())}</small>
-              </div>
-              <div class="player-actions">
-                <button class="primary-action" id="playToggle" data-play-toggle type="button" ${state.playbackStarting ? "disabled" : ""}>
-                  <i data-lucide="${state.isPlaying ? "pause" : "play"}"></i>
-                  <span>${getPlaybackButtonText()}</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="next-show-strip" aria-label="${t("hero.nextAria")}">
-              <img id="nextShowCover" src="${nextSlot.show.cover}" alt="" loading="lazy" decoding="async" />
-              <div>
-                <span>${t("hero.next")}</span>
-                <strong id="nextShowTitle">${escapeHtml(nextSlot.show.shortTitle)}</strong>
-                <small id="nextShowTime">${formatHourRange(nextSlot.hour)} · ${escapeHtml(nextSlot.show.subtitle)}</small>
-              </div>
-            </div>
-            <div class="media-links" aria-label="${t("hero.mediaAria")}">
-              <a class="media-link podcast-link" href="${station.podcastUrl}">
-                <i data-lucide="headphones"></i>
-                <span>
-                  <strong>${t("nav.podcast")}</strong>
-                  <small>${t("hero.podcastText")}</small>
-                </span>
-              </a>
-              <a class="media-link textbook-link" id="textbookLink" href="${getTextbookUrl(activeSlot)}" target="_blank" rel="noopener">
-                <i data-lucide="book-open"></i>
-                <span>
-                  <strong>Textbooks</strong>
-                  <small>${t("hero.textbooksText")}</small>
-                </span>
-              </a>
-            </div>
-          </div>
-
-          <div class="hero-stage" aria-label="${t("hero.sphereAria")}">
-            <div id="sphereMount" class="sphere-mount">
-              <img class="sphere-fallback" src="${getHeroSphereImage()}" alt="" decoding="async" />
-            </div>
-            <div class="sphere-now-playing" aria-live="polite" aria-atomic="true">
-              <span>${t("stats.nowPlaying")}</span>
-              <strong id="sphereNowPlayingTitle">${escapeHtml(getNowPlayingText())}</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="listen-band">
-        <div class="listen-grid">
-          <article class="stat-tile">
-            <span>${t("stats.stream")}</span>
-            <strong id="streamStatus">${getStreamStatusText()}</strong>
-          </article>
-          <article class="stat-tile">
-            <span>${t("stats.nowPlaying")}</span>
-            <strong id="nowPlayingTitle">${escapeHtml(getNowPlayingText())}</strong>
-          </article>
-          <article class="stat-tile">
-            <span>${t("stats.time")}</span>
-            <strong id="clockValue">--:--:--</strong>
-          </article>
         </div>
       </section>
 
@@ -1379,15 +1319,37 @@ function render() {
     </main>
 
     <aside class="player-dock" id="playerDock" aria-label="${t("hero.playerAria")}">
-      <a class="dock-track" href="#radio">
-        <span class="dock-live"><span aria-hidden="true"></span>${t("hero.now")}</span>
-        <strong id="dockTrack">${escapeHtml(getNowPlayingText())}</strong>
-      </a>
-      <button class="primary-action" id="dockPlayToggle" data-play-toggle type="button" ${state.playbackStarting ? "disabled" : ""}>
-        <i data-lucide="${state.isPlaying ? "pause" : "play"}"></i><span>${getPlaybackButtonText()}</span>
-      </button>
+      <details class="dock-details" name="header">
+        <summary class="dock-info">
+        <img id="heroNowCover" src="${activeSlot.show.cover}" alt="" />
+        <div class="dock-track">
+          <div class="dock-meta"><b>LIVE</b><span id="heroNowMeta">${escapeHtml(liveMeta(activeSlot))}</span></div>
+          <strong id="dockTrack">${escapeHtml(getNowPlayingText())}</strong>
+        </div>
+        <i data-lucide="chevron-down"></i>
+        </summary>
+        <section class="live-details">
+          <small>${t("hero.now")} · <time id="stationClock"></time></small>
+          <strong id="detailShow"></strong>
+          <p id="detailTrack"></p>
+          <small>${t("hero.next")}</small>
+          <strong id="detailNext"></strong>
+          <a href="#programm">${t("nav.program")} <i data-lucide="arrow-up-right"></i></a>
+        </section>
+      </details>
+      <div class="transport">
+        ${waveform()}
+        <button id="dockPlayToggle" data-play-toggle type="button"></button>
+        ${waveform()}
+      </div>
+      <div class="dock-tools">
+        <div class="volume">
+          <button type="button" id="mute" aria-label="${ui.volume}" aria-pressed="${state.volume === 0}"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
+          <input type="range" min="0" max="1" step=".01" value="${state.volume}" aria-label="${ui.volume}" />
+        </div>
+        <a class="program-link" href="#programm" aria-label="${t("nav.program")}"><i data-lucide="calendar-days"></i><span>${t("nav.program")}</span></a>
+      </div>
     </aside>
-
     <footer class="site-footer">
       <div>
       <span>Mike's AI Radio ${new Date().getFullYear()}</span>
@@ -1401,15 +1363,16 @@ function render() {
     </footer>
   `;
 
+  const survey = document.querySelector(".listener-survey-launch");
+  if (survey) document.body.append(survey);
   renderAppMarkup(markup);
   createIcons({ icons: iconSet });
   bindEvents();
-  observePlayer();
+  bindHeader();
+  journey.bind(state.locale, state.config);
   syncAudioElement();
+  updatePlaybackUi();
   updateMediaSession();
-  updateClock();
-  state.sphere?.dispose?.();
-  state.sphere = initHeroSphere(document.querySelector("#sphereMount"), getHeroSphereImage());
 }
 
 // Keep the playing iframe in its original DOM position when other sections update.
@@ -1438,7 +1401,7 @@ function renderAppMarkup(markup) {
   updateYouTubeUi();
 }
 
-function stopRadioForVideo() {
+function stopRadioForOtherMedia() {
   state.playbackRequested = false;
   state.playbackStarting = false;
   state.isPlaying = false;
@@ -1446,7 +1409,7 @@ function stopRadioForVideo() {
   stopCurrentAudioStream();
   releasePlayerLock();
   updatePlaybackUi();
-  // Let YouTube own the OS media controls while it is open.
+  // Release the radio media controls for the other player.
   if ("mediaSession" in navigator) {
     navigator.mediaSession.setActionHandler?.("play", null);
     navigator.mediaSession.setActionHandler?.("pause", null);
@@ -1502,6 +1465,7 @@ function toggleYouTubePlayer() {
     closeYouTubePlayer({ focus: true });
     return;
   }
+  journey.stop();
   youtubeOpen = true;
   ++youtubeSession;
   mount.innerHTML = `
@@ -1628,7 +1592,7 @@ function renderLanguageSwitcher() {
           aria-pressed="${state.locale === locale}"
           title="${label}"
         >
-          <span class="flag ${flagClass}" aria-hidden="true"></span>
+          <span class="flag ${flagClass}" aria-hidden="true"></span>${label}
         </button>
       `).join("")}
     </nav>
@@ -1657,7 +1621,7 @@ function renderCarousel() {
     ].join(";");
 
     return `
-      <button class="show-card ${isSelected ? "is-selected" : ""} ${isLive ? "is-live" : ""}" type="button" data-day="${entry.dayId}" data-index="${entry.index}" data-global="${entry.globalIndex}" style="${style}">
+      <button class="show-card ${isSelected ? "is-selected" : ""} ${isLive ? "is-live" : ""}" type="button" tabindex="${isSelected ? 0 : -1}" data-day="${entry.dayId}" data-index="${entry.index}" data-global="${entry.globalIndex}" style="${style}">
         ${shouldLoadImage ? `<img src="${slot.show.cover}" alt="" draggable="false" loading="lazy" decoding="async" />` : ""}
         <span class="show-time">${String(slot.hour).padStart(2, "0")}:00</span>
         ${isLive ? `<span class="live-chip">${t("live")}</span>` : ""}
@@ -1670,25 +1634,12 @@ function renderCarousel() {
   }).join("");
 }
 
-function observePlayer() {
-  playerObserver?.disconnect();
-  const panel = document.querySelector(".player-panel");
-  const dock = document.querySelector("#playerDock");
-  if (!panel || !dock) return;
-  document.body.classList.add("has-player-dock");
-  playerObserver = new IntersectionObserver(([entry]) => {
-    dock.hidden = entry.isIntersecting;
-    document.body.classList.toggle("has-player-dock", !entry.isIntersecting);
-  }, { threshold: 0.25 });
-  playerObserver.observe(panel);
-}
-
 function bindEvents() {
   document.querySelector("#youtubeToggle").onclick = toggleYouTubePlayer;
   document.querySelectorAll("[data-play-toggle]").forEach(button => button.addEventListener("click", togglePlayback));
   document.querySelector("#returnToLive")?.addEventListener("click", () => {
     clearCarouselReturnTimer();
-    state.selectedDayId = weekdayOrder[new Date().getDay()];
+    state.selectedDayId = stationTime().day;
     state.selectedIndex = getCurrentSlotIndex();
     render();
     document.querySelector("#returnToLive")?.focus({ preventScroll: true });
@@ -1720,7 +1671,7 @@ function bindEvents() {
       state.carouselQueuedStep = 0;
       state.carouselQueuedScheduleReturn = false;
       state.selectedDayId = button.dataset.day;
-      state.selectedIndex = state.selectedDayId === weekdayOrder[new Date().getDay()] ? getCurrentSlotIndex() : 0;
+      state.selectedIndex = state.selectedDayId === stationTime().day ? getCurrentSlotIndex() : 0;
       render();
       scheduleCarouselReturn();
     });
@@ -1924,7 +1875,7 @@ function spinCarouselBy(step, options = {}) {
   paintCarouselFrame(startProgress);
 
   const tick = (now) => {
-    const t = Math.min(1, (now - startTime) / duration);
+    const t = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1, (now - startTime) / duration);
     const eased = typeof options.easing === "function" ? options.easing(t) : easeOutQuint(t);
     const progress = startProgress + (targetProgress - startProgress) * eased;
     state.carouselDragProgress = progress;
@@ -1989,7 +1940,7 @@ function scheduleCarouselReturn() {
   state.carouselReturnTimer = window.setTimeout(() => {
     state.carouselReturnTimer = 0;
     // Resolve the live slot at expiry, including an hour/day rollover while idle.
-    const todayId = weekdayOrder[new Date().getDay()];
+    const todayId = stationTime().day;
     const currentIndex = getCurrentSlotIndex();
     if (currentIndex < 0 || (state.selectedDayId === todayId && state.selectedIndex === currentIndex)) return;
     spinCarouselToSelection(todayId, currentIndex, { returning: true });
@@ -2071,6 +2022,7 @@ function updateCarouselSelectionUi() {
     const globalIndex = Number(card.dataset.global);
     const entry = entries[globalIndex];
     card.classList.toggle("is-selected", dayId === state.selectedDayId && index === state.selectedIndex);
+    card.tabIndex = card.classList.contains("is-selected") ? 0 : -1;
     card.classList.toggle("is-live", Boolean(entry && isActiveDaySlot(entry.dayId, entry.slot)));
   }
 }
@@ -2244,52 +2196,37 @@ function getCarouselPose(relative) {
 }
 
 async function togglePlayback() {
-  if (state.playbackStarting) {
-    return;
-  }
-
-  if (state.isPlaying) {
-    state.playbackStarting = false;
-    state.playbackRequested = false;
+  journey.stop();
+  if (state.playbackRequested) {
+    state.playbackStarting = state.playbackRequested = state.isPlaying = false;
     clearStreamRetryTimer();
     stopCurrentAudioStream();
-    state.isPlaying = false;
     releasePlayerLock();
-    updateMediaSession();
-    render();
-    return;
-  }
-
-  const now = Date.now();
-  if (now - state.lastPlaybackStartAttemptAt < 5000) {
-    return;
-  }
-  state.lastPlaybackStartAttemptAt = now;
-
-  closeYouTubePlayer();
-  acquirePlayerLock();
-
-  try {
-    state.playbackStarting = true;
-    state.playbackRequested = true;
-    state.streamRetryCount = 0;
-    clearStreamRetryTimer();
     updatePlaybackUi();
-    logPlayerEvent("play-attempt", { reason: "play" });
-    setAudioStreamSource("play", { force: true });
-    await state.audio.play();
-    if (!state.playbackRequested) return;
-    state.isPlaying = true;
-  } catch {
-    logPlayerEvent("play-failed", { reason: "play" });
-    state.playbackRequested = false;
-    state.isPlaying = false;
-    releasePlayerLock();
-  } finally {
-    state.playbackStarting = false;
+    updateMediaSession();
+    return;
   }
-  updateMediaSession();
-  render();
+  if (youtubeOpen) closeYouTubePlayer();
+  acquirePlayerLock();
+  state.playFailed = false;
+  state.playbackStarting = state.playbackRequested = true;
+  state.streamRetryCount = 0;
+  clearStreamRetryTimer();
+  updatePlaybackUi();
+  logPlayerEvent("play-attempt", { reason: "play" });
+  setAudioStreamSource("play", { force: true });
+  const source = state.audio.src;
+  try {
+    await state.audio.play();
+  } catch {
+    if (!state.playbackRequested || state.audio.src !== source) return;
+    logPlayerEvent("play-failed", { reason: "play" });
+    state.playFailed = true;
+    state.playbackStarting = state.playbackRequested = state.isPlaying = false;
+    releasePlayerLock();
+    updatePlaybackUi();
+    updateMediaSession();
+  }
 }
 
 function toggleTheme() {
@@ -2304,7 +2241,7 @@ function getInitialTheme() {
   if (saved === "light" || saved === "dark") {
     return saved;
   }
-  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return "dark";
 }
 
 function applyTheme() {
@@ -2488,36 +2425,26 @@ function getSelectedDay() {
   return state.config.weekdays.find((item) => item.id === state.selectedDayId) ?? state.config.weekdays[0];
 }
 
-function getActiveSlot(date = new Date()) {
-  const dayId = weekdayOrder[date.getDay()];
+function getActiveSlot(date = stationTime()) {
+  const dayId = date.day;
   const slots = getSlotsForDay(dayId);
-  const hour = date.getHours();
+  const hour = date.hour;
   return slots.find((slot) => slot.hour === hour) ?? slots[0];
 }
 
-function getNextSlot(date = new Date()) {
-  const dayId = weekdayOrder[date.getDay()];
-  const slots = getSlotsForDay(dayId);
-  if (!slots.length) {
-    return getActiveSlot(date);
-  }
-  const currentIndex = Math.max(0, slots.findIndex((slot) => slot.hour === date.getHours()));
-  return slots[(currentIndex + 1) % slots.length];
-}
-
-function getCurrentSlotIndex(date = new Date()) {
-  const slots = getSlotsForDay(weekdayOrder[date.getDay()]);
-  const hour = date.getHours();
+function getCurrentSlotIndex(date = stationTime()) {
+  const slots = getSlotsForDay(date.day);
+  const hour = date.hour;
   return Math.max(0, slots.findIndex((slot) => slot.hour === hour));
 }
 
 function isActiveSlot(slot) {
-  const now = new Date();
+  const now = stationTime();
   return isActiveDaySlot(state.selectedDayId, slot, now);
 }
 
-function isActiveDaySlot(dayId, slot, date = new Date()) {
-  return dayId === weekdayOrder[date.getDay()] && slot.hour === date.getHours();
+function isActiveDaySlot(dayId, slot, date = stationTime()) {
+  return dayId === date.day && slot.hour === date.hour;
 }
 
 function formatHourRange(hour) {
@@ -2660,7 +2587,7 @@ function stopPlaybackForOtherTab() {
 function syncAudioElement() {
   state.audio.preload = "none";
   state.audio.volume = state.volume;
-  state.audio.muted = false;
+  state.audio.muted = state.volume === 0;
 }
 
 function setupAudioEventHandlers() {
@@ -2669,6 +2596,7 @@ function setupAudioEventHandlers() {
   state.audio.preload = "none";
 
   state.audio.addEventListener("playing", () => {
+    if (!state.playbackRequested) return;
     window.aiRadioPlaybackStarted = true;
     window.dispatchEvent(new Event("ai-radio:playing"));
     clearStreamRetryTimer();
@@ -2788,7 +2716,7 @@ function setAudioStreamSource(reason, options = {}) {
   state.audio.src = nextSrc;
   state.audio.preload = "none";
   state.audio.volume = state.volume;
-  state.audio.muted = false;
+  state.audio.muted = state.volume === 0;
 }
 
 function stopCurrentAudioStream() {
@@ -2826,32 +2754,78 @@ function createStreamSessionId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function updatePlaybackUi() {
-  const status = document.querySelector("#streamStatus");
-  if (status) status.textContent = getStreamStatusText();
-  for (const button of document.querySelectorAll("[data-play-toggle]")) {
-    button.disabled = state.playbackStarting;
-    button.innerHTML = `<i data-lucide="${state.isPlaying ? "pause" : "play"}"></i><span>${getPlaybackButtonText()}</span>`;
+function liveMeta(slot) {
+  return state.playbackStarting ? t("player.connecting") : state.playFailed ? tourLabels(state.locale).retry :
+    (state.nowPlaying?.track ? slot.show.shortTitle : liveRange());
+}
+
+function waveform() {
+  return `<div class="wave" aria-hidden="true">${Array.from({ length: 44 }, (_, i) => {
+    const height = 4 + Math.round((7 + 24 * Math.sin(i * 0.21) ** 2) * (.24 + .76 * Math.sin(i * 7.57) ** 2));
+    return `<i style="height:${height}px;animation-delay:-${i*.11}s;animation-duration:${.45+(i%7)*.09}s"></i>`;
+  }).join("")}</div>`;
+}
+
+function bindHeader() {
+  const header = document.querySelector(".site-header");
+  header.querySelectorAll("[data-world]").forEach(button => {
+    button.onclick = () => journey.go(Number(button.dataset.world));
+  });
+  document.querySelector(".dock-details").ontoggle = updateLiveDetails;
+  const slider = document.querySelector(".volume input");
+  const mute = document.querySelector("#mute");
+  function setVolume(value) {
+    if (state.volume) state.lastVolume = state.volume;
+    state.volume = state.audio.volume = value;
+    state.audio.muted = value === 0;
+    journey.setVolume(value);
+    slider.value = value;
+    slider.style.setProperty("--volume", `${value * 100}%`);
+    mute.setAttribute("aria-pressed", value === 0);
   }
-  document.querySelector("#playerDock")?.classList.toggle("is-playing", state.isPlaying);
+  setVolume(state.volume);
+  slider.oninput = () => setVolume(Number(slider.value));
+  mute.onclick = () => setVolume(state.volume ? 0 : state.lastVolume || .82);
+  // Preserve the survey's own event handlers and keep the player unobstructed.
+  const survey = document.querySelector(".listener-survey-launch");
+  if (survey) document.querySelector(".community-copy").append(survey);
+}
+
+document.addEventListener("click", event => {
+  for (const menu of document.querySelectorAll("details[name=header][open]")) {
+    if (!menu.contains(event.target) || event.target.closest("a, button")) menu.open = false;
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const menu = document.querySelector("details[name=header][open]");
+  if (menu) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+
+function updatePlaybackUi() {
+  const text = state.playbackStarting ? t("player.connecting") : state.playbackRequested ? t("player.pause") : tourLabels(state.locale).live;
+  for (const button of document.querySelectorAll("[data-play-toggle]")) {
+    button.setAttribute("aria-label", text);
+    button.title = text;
+    button.innerHTML = `<i data-lucide="${state.playbackRequested ? "pause" : "play"}"></i><span>${text}</span>`;
+  }
+  const dock = document.querySelector("#playerDock");
+  dock.classList.toggle("is-playing", state.isPlaying);
+  dock.classList.toggle("connecting", state.playbackStarting);
+  updateNowPlayingUi();
   createIcons({ icons: iconSet });
 }
 
-function getPlaybackButtonText() {
-  if (state.playbackStarting) return t("player.connecting");
-  return state.isPlaying ? t("player.pause") : t("player.start");
-}
-
-function getStreamStatusText() {
-  if (state.playbackStarting) return t("player.connecting");
-  return state.isPlaying ? t("player.connected") : t("player.ready");
-}
-
-function getTextbookUrl(slot = getActiveSlot()) {
+function getTextbookUrl(slot = getActiveSlot(), allowIndex = true) {
   const baseUrl = state.config?.station?.textbookUrl || "/podcast/ai-radio/textbooks/";
   const showId = String(slot?.showId || slot?.showKey || "").trim();
-  const textbookShowId = TEXTBOOK_SHOW_BY_PROGRAM_SHOW[showId];
-  if (!textbookShowId) return baseUrl;
+  let textbookShowId = TEXTBOOK_SHOW_BY_PROGRAM_SHOW[showId];
+  if (showId === "balkan_disco" && state.locale === "hr") textbookShowId = "14-a-balkan-disco-hr";
+  if (showId === "chanson_lectrique" && state.locale === "de") textbookShowId = "17-a-chanson-lectrique-de";
+  if (!textbookShowId) return allowIndex ? baseUrl : null;
   try {
     const url = new URL(baseUrl, window.location.href);
     url.searchParams.set("show", textbookShowId);
@@ -2874,7 +2848,6 @@ function isNowPlayingFresh(payload) {
 }
 
 async function refreshNowPlaying() {
-  if (isLocalPreview()) return;
   try {
     const response = await fetch("/api/now-playing", { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -2890,26 +2863,23 @@ async function refreshNowPlaying() {
 function updateNowPlayingUi() {
   const text = getNowPlayingText();
   const dockTrack = document.querySelector("#dockTrack");
-  if (dockTrack) dockTrack.textContent = text;
-  const heroTrack = document.querySelector("#heroNowTrack");
-  if (heroTrack) heroTrack.textContent = text;
-  const nowPlayingTitle = document.querySelector("#nowPlayingTitle");
-  if (nowPlayingTitle) nowPlayingTitle.textContent = text;
-  const sphereNowPlayingTitle = document.querySelector("#sphereNowPlayingTitle");
-  if (sphereNowPlayingTitle) sphereNowPlayingTitle.textContent = text;
+  if (dockTrack && dockTrack.textContent !== text) dockTrack.textContent = text;
+  const meta = document.querySelector("#heroNowMeta");
+  const label = liveMeta(getActiveSlot());
+  if (meta && meta.textContent !== label) meta.textContent = label;
 }
 
 function updateMediaSession() {
-  if (!state.config || youtubeOpen) return;
+  if (!state.config || youtubeOpen || journey.isPreviewing()) return;
   const station = state.config.station;
   const active = getActiveSlot();
   const track = String(state.nowPlaying?.track || "").trim();
   const showTitle = active.show.shortTitle || active.show.title || station.name;
   const title = track || showTitle;
-  const artist = track ? showTitle : `${formatHourRange(active.hour)} · ${active.show.subtitle}`;
+  const artist = track ? showTitle : `${liveRange()} · ${active.show.subtitle}`;
   const album = station.name;
   const coverUrl = new URL(active.show.cover, window.location.href).href;
-  const jpegFallbackUrl = coverUrl.replace(/-512\.webp$/, "-512.jpg");
+
   const key = `${title}|${artist}|${coverUrl}|${state.isPlaying}`;
 
   document.title = state.isPlaying ? `${title} · ${station.name}` : station.name;
@@ -2923,10 +2893,7 @@ function updateMediaSession() {
     title,
     artist,
     album,
-    artwork: [
-      { src: coverUrl, sizes: "512x512", type: "image/webp" },
-      { src: jpegFallbackUrl, sizes: "512x512", type: "image/jpeg" }
-    ]
+    artwork: [{ src: coverUrl, type: "image/webp" }]
   });
 
   navigator.mediaSession.setActionHandler?.("play", () => {
@@ -2937,177 +2904,39 @@ function updateMediaSession() {
   });
 }
 
+function liveRange(offset = 0) {
+  return listenerTimes.range((Math.floor(Date.now() / HOUR) + offset) * HOUR);
+}
+
+function updateLiveDetails() {
+  const panel = document.querySelector(".dock-details[open]");
+  if (!panel) return;
+  const now = getActiveSlot();
+  const next = getActiveSlot(stationTime(Date.now() + HOUR));
+  const label = (slot, offset) => `${liveRange(offset)} · ${slot.show.shortTitle}`;
+  panel.querySelector("#stationClock").textContent = clock.format();
+  panel.querySelector("#detailShow").textContent = label(now);
+  panel.querySelector("#detailNext").textContent = label(next, 1);
+  panel.querySelector("#detailTrack").textContent = state.nowPlaying?.track || "";
+}
+
 function startTicks() {
   window.setInterval(() => {
     const active = getActiveSlot();
-    const next = getNextSlot();
-    document.querySelector("#heroNowTitle") && (document.querySelector("#heroNowTitle").textContent = active.show.shortTitle);
-    document.querySelector("#heroNowMeta") && (document.querySelector("#heroNowMeta").textContent = `${formatHourRange(active.hour)} · ${active.show.subtitle}`);
     const nowCover = document.querySelector("#heroNowCover");
     if (nowCover && nowCover.getAttribute("src") !== active.show.cover) {
       nowCover.setAttribute("src", active.show.cover);
-    }
-    document.querySelector("#nextShowTitle") && (document.querySelector("#nextShowTitle").textContent = next.show.shortTitle);
-    document.querySelector("#nextShowTime") && (document.querySelector("#nextShowTime").textContent = `${formatHourRange(next.hour)} · ${next.show.subtitle}`);
-    const nextCover = document.querySelector("#nextShowCover");
-    if (nextCover && nextCover.getAttribute("src") !== next.show.cover) {
-      nextCover.setAttribute("src", next.show.cover);
     }
     const textbookLink = document.querySelector("#textbookLink");
     if (textbookLink) {
       textbookLink.setAttribute("href", getTextbookUrl(active));
     }
     updateNowPlayingUi();
-    state.sphere?.setImage(getHeroSphereImage());
+    updateLiveDetails();
+    journey.updateAirtimes();
     updateMediaSession();
-    updateClock();
   }, 1000);
   state.nowPlayingTimer = window.setInterval(refreshNowPlaying, 5000);
-}
-
-function getHeroSphereImage() {
-  const berlinDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-
-  return berlinDate < WORLD_CUP_HERO_END_DATE
-    ? WORLD_CUP_HERO_IMAGE
-    : getActiveSlot().show.cover;
-}
-
-function updateClock() {
-  const clock = document.querySelector("#clockValue");
-  if (!clock) return;
-  clock.textContent = new Intl.DateTimeFormat("de-DE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  }).format(new Date());
-}
-
-function initHeroSphere(container, imageUrl) {
-  if (!container) return null;
-
-  const fallback = container.querySelector(".sphere-fallback");
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return { setImage(url) { if (fallback) fallback.src = url; }, dispose() {} };
-  }
-  const showFallback = () => {
-    fallback?.classList.remove("is-hidden");
-    renderer?.domElement.classList.add("is-hidden");
-  };
-  const hideFallback = () => {
-    fallback?.classList.add("is-hidden");
-    renderer?.domElement.classList.remove("is-hidden");
-  };
-  const setFallbackImage = (nextImage) => {
-    if (fallback && nextImage) fallback.src = nextImage;
-  };
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  } catch (error) {
-    console.warn("WebGL is unavailable; using the static hero image.", error);
-    showFallback();
-    return {
-      setImage: setFallbackImage,
-      dispose() {}
-    };
-  }
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0x000000, 0);
-  container.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener("webglcontextlost", showFallback);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(0, 0, 5.1);
-
-  const geometry = new THREE.SphereGeometry(1.3, 96, 64);
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x181512,
-    roughness: 0.42,
-    metalness: 0.02,
-    emissive: new THREE.Color(0x101010),
-    emissiveIntensity: 0.18
-  });
-  const sphere = new THREE.Mesh(geometry, material);
-  sphere.rotation.y = -0.55;
-  scene.add(sphere);
-
-  const rimLight = new THREE.PointLight(0xff8a54, 4.2, 10);
-  rimLight.position.set(-3.2, 2.1, 3.5);
-  scene.add(rimLight);
-
-  const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
-  keyLight.position.set(2.8, 2.6, 4.2);
-  scene.add(keyLight);
-  scene.add(new THREE.AmbientLight(0x7bd7cf, 1.1));
-
-  const loader = new THREE.TextureLoader();
-  let activeImage = "";
-  function setImage(nextImage) {
-    if (!nextImage || nextImage === activeImage) return;
-    activeImage = nextImage;
-    setFallbackImage(nextImage);
-    showFallback();
-    loader.load(
-      nextImage,
-      (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const oldMap = material.map;
-        material.map = texture;
-        material.color.set(0xffffff);
-        material.emissive.set(0x2a2520);
-        material.emissiveIntensity = 0.38;
-        material.needsUpdate = true;
-        oldMap?.dispose();
-        hideFallback();
-      },
-      undefined,
-      showFallback
-    );
-  }
-
-  function resize() {
-    const { width, height } = container.getBoundingClientRect();
-    const side = Math.max(280, Math.min(width, height || width));
-    renderer.setSize(side, side, false);
-    camera.aspect = 1;
-    camera.updateProjectionMatrix();
-  }
-
-  let frameId = 0;
-  function animate() {
-    sphere.rotation.y += 0.0042;
-    sphere.rotation.x = Math.sin(performance.now() * 0.00045) * 0.08;
-    renderer.render(scene, camera);
-    frameId = window.requestAnimationFrame(animate);
-  }
-
-  setImage(imageUrl);
-  resize();
-  animate();
-  window.addEventListener("resize", resize);
-
-  function dispose() {
-    window.cancelAnimationFrame(frameId);
-    window.removeEventListener("resize", resize);
-    material.map?.dispose();
-    material.dispose();
-    geometry.dispose();
-    renderer.domElement.removeEventListener("webglcontextlost", showFallback);
-    renderer.dispose();
-    renderer.domElement.remove();
-  }
-
-  return { setImage, dispose };
 }
 
 function escapeHtml(value) {

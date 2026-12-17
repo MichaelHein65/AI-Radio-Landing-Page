@@ -10,8 +10,9 @@
     "serve:dist": "python3 -m http.server 4173 --bind 127.0.0.1 -d dist"
   },
   "dependencies": {
-    "lucide": "^0.468.0",
-    "three": "^0.166.1"
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
+    "lucide": "^0.468.0"
   },
   "devDependencies": {
     "playwright": "^1.60.0",
